@@ -1,0 +1,131 @@
+# BulkFormer-Atlas on TCGA-HNSC: patient prognosis prediction
+
+This repository predicts patient prognosis (alive vs dead) in TCGA head and neck squamous cell
+carcinoma (TCGA-HNSC) from **BulkFormer-Atlas** sample embeddings, using the sample-level method of
+Kang et al., *Cell Systems* 2026 ([DOI](https://doi.org/10.1016/j.cels.2026.101657)).
+
+Only the official BulkFormer code touches expression values: the
+[official repository](https://github.com/KangBoming/BulkFormer), pinned at commit
+`cec8b90587691341f44e9ac6b46ce18c82c60bcd` (6 Nov 2026), package version 2.0.1, and its functions
+`download_model`, `load_atlas`, `prepare_atlas_input`, `select_variable_genes` and `extract_atlas`.
+Normalization happens exactly once, inside `prepare_atlas_input`. Data stay in pandas DataFrames and
+NumPy arrays (`.csv`, `.npz`), as in the official Atlas tutorial.
+
+## Pipeline
+
+| Step | File | Where | What it does |
+|---|---|---|---|
+| 1 | `environment.yml` | laptop | pinned conda environment + official package at the pinned commit |
+| 2 | (inside notebook 03) | Colab | `download_model("atlas")` + `load_atlas`, with SHA-256 checks |
+| 3 | `scripts/01_download_gdc.py` | laptop | GDC STAR-Counts files, manifest, clinical data |
+| 4–5 | `scripts/02_build_counts.py` | laptop | primary tumours, one sample per patient, known vital status; raw counts table |
+| 6 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `prepare_atlas_input` (the only normalization) |
+| 7 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `select_variable_genes(expression, 4096)` |
+| 8 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `extract_atlas(..., precision="fp32")` → 1,024-d CLS per patient |
+| 9 | `notebooks/04_prognosis.ipynb` | laptop | PCA → random forest, 10-fold CV, AUROC/AUPRC, tuning, risk groups |
+
+## How to run it, in order
+
+### 1. Environment (laptop, Windows; once)
+
+Open **Anaconda Prompt** (or Miniconda Prompt) and go to the folder where this repository is
+(clone it with Git, or use *Code → Download ZIP* on GitHub and unzip it):
+
+```bat
+cd path\to\bulkformer-tcga-hnsc-new
+conda env create -f environment.yml
+conda activate bulkformer-hnsc
+git clone https://github.com/KangBoming/BulkFormer.git external\BulkFormer
+git -C external\BulkFormer checkout cec8b90587691341f44e9ac6b46ce18c82c60bcd
+pip install -e external\BulkFormer --no-deps
+python -c "import bulkformer, torch; print(bulkformer.__version__, torch.__version__)"
+```
+
+The last line should print `2.0.1 2.5.1+cpu`. Then record exactly what was installed, so the
+supervisor can rebuild the same environment:
+
+```bat
+conda env export --no-builds > environment.lock.yml
+pip freeze > requirements-lock.txt
+```
+
+Commit both files.
+
+### 2. Download TCGA-HNSC (laptop; about 1 hour, about 2–3 GB)
+
+```bat
+conda activate bulkformer-hnsc
+python scripts\01_download_gdc.py
+```
+
+The script can be rerun if it stops; finished files are checked and skipped.
+It writes `data/gdc_star_counts_manifest.tsv`, `data/gdc_clinical.tsv` and `data/gdc_release.json`
+(small, commit them) and the raw files in `data/raw/` (large, not committed).
+
+### 3. Build the counts table (laptop; a few minutes)
+
+```bat
+python scripts\02_build_counts.py
+```
+
+Writes `data/processed/hnsc_counts.csv.gz` (input to step 4, not committed) and
+`data/processed/hnsc_patients.csv` (labels and survival, commit it). Read the printed summary: it shows
+how many patients were kept at each filter.
+
+### 4. Embeddings on Colab (T4 GPU; about 15 minutes)
+
+1. In Google Drive, create `MyDrive/bulkformer-tcga-hnsc/data/processed/` and upload `hnsc_counts.csv.gz` there.
+2. Open `notebooks/03_atlas_embeddings.ipynb` in Colab (*File → Upload notebook*), choose
+   *Runtime → Change runtime type → T4 GPU*, and run the cells from the top. After the install cell,
+   restart the session once as the notebook says.
+3. Download the four files from `MyDrive/bulkformer-tcga-hnsc/outputs/` into this repository's `outputs/` folder:
+   `sample_embeddings.npz`, `input_gene_panel.csv`, `coverage.csv`, `run_info_03.json`. Commit them.
+
+### 5. Prognosis prediction (laptop; about 10–60 minutes)
+
+```bat
+conda activate bulkformer-hnsc
+jupyter lab
+```
+
+Open `notebooks/04_prognosis.ipynb` and run all cells. Results go to `outputs/`
+(`prognosis_summary.csv`, per-fold metrics, best parameters, out-of-fold predictions, figures).
+
+
+## Reproducing the results on another PC (supervisor)
+
+Steps 1 and 5 are enough: the embeddings and the labels are committed, and with the pinned versions and
+fixed seeds notebook 04 reproduces the same numbers. To re-check the embeddings themselves, rerun steps 2–4.
+GPU and CPU runs of Atlas agree to about six decimal places, not bit for bit (see the official
+`docs/input-guide.md`, "Precision and reproducibility").
+
+The Atlas weights (970 MB, over GitHub's 100 MB limit) and the raw GDC files are not committed;
+`download_model` and `scripts/01_download_gdc.py` fetch and verify them.
+
+## Choices to disclose in the write-up
+
+- **Model:** BulkFormer-Atlas, checkpoint `atlas-infonce-epoch10-update320000`. The *Cell Systems* paper
+  describes the original BulkFormer models; Atlas was released later by the same authors and is their
+  recommended model for patient-level prediction. The paper's 0.747 AUROC (pan-cancer, original model) is
+  therefore not directly comparable.
+- **Gene panel:** one 4,096-gene panel chosen once on the whole cohort, **without labels** (the authors'
+  PRIMO protocol). The official input guide calls this transductive preprocessing and asks for disclosure.
+- **Precision:** `fp32` instead of the default `bf16` (the T4 has no native bf16; fp32 is more repeatable).
+- **One sample per patient [Inferred]:** if a patient has more than one primary-tumour aliquot, the frozen
+  (non-FFPE) one is kept, then the alphabetically first aliquot barcode.
+- **Survival time [Inferred]:** `days_to_death` for deceased patients, otherwise the latest
+  `days_to_last_follow_up` across the patient's diagnosis records. Patients without a time are kept for
+  classification and left out of the Kaplan-Meier analysis only.
+- **Tuning [Inferred]:** the paper's 20-trial recipe with class balancing, run as nested cross-validation
+  (inner 5-fold inside each outer training fold), so reported scores never use tuning patients.
+- **Risk groups:** median split of out-of-fold probabilities; patients exactly at the median go to low risk.
+  The forest is trained on vital status, which is also the survival event, so the curves are descriptive.
+- **Package addition:** `lifelines` for Kaplan-Meier, log-rank and Cox, so no survival statistics are hand-written.
+
+## Sources
+
+- Kang, B. et al. BulkFormer: a large-scale foundation model for bulk transcriptomes. *Cell Systems* 17, 101657 (2026).
+- Official repository [KangBoming/BulkFormer](https://github.com/KangBoming/BulkFormer) at `cec8b90`:
+  README, `docs/input-guide.md`, `docs/models/atlas.md`, `notebooks/bulkformer-atlas_sample_embeddings.ipynb`,
+  `src/bulkformer/preprocessing.py`, `src/bulkformer/inference.py`, `configs/inference.yaml`.
+- [GDC mRNA expression pipeline](https://docs.gdc.cancer.gov/Data/Bioinformatics_Pipelines/Expression_mRNA_Pipeline/) and the [GDC API](https://docs.gdc.cancer.gov/API/Users_Guide/Getting_Started/).

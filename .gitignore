@@ -1,0 +1,8 @@
+# Large or re-downloadable files stay out of git.
+data/raw/
+data/processed/hnsc_counts.csv.gz
+model/
+external/
+.ipynb_checkpoints/
+__pycache__/
+*.partial

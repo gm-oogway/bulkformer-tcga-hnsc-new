@@ -1,0 +1,40 @@
+# Conda environment for the BulkFormer-Atlas TCGA-HNSC prognosis pipeline.
+#
+# Versions follow the official BulkFormer repository's configs/inference.yaml
+# (commit cec8b90) and its validated environment (model/validation/environment.json).
+# Additions for this project: requests (GDC download) and lifelines (Kaplan-Meier,
+# log-rank and Cox for the risk-group analysis). Every Python package is pinned.
+#
+# Windows (laptop and supervisor PC): PyPI's torch 2.5.1 wheel for Windows is the
+# CPU build, so no CUDA setup is needed. The GPU step runs on Colab instead.
+#
+#   conda env create -f environment.yml
+#   conda activate bulkformer-hnsc
+#
+# The official bulkformer package itself is installed afterwards from the pinned
+# commit (see README.md, step 1), exactly as the official Quick start does.
+name: bulkformer-hnsc
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.7
+  - pip
+  - git            # only used to clone the official repository at the pinned commit
+  - pip:
+      # --- official configs/inference.yaml pins ---
+      - torch==2.5.1
+      - numpy==2.0.2
+      - pandas==2.2.3
+      - performer-pytorch==1.1.4
+      - torch-geometric==2.6.1
+      - gdown==6.4.2
+      - scikit-learn==1.5.2
+      # --- unpinned in inference.yaml; pinned here (tqdm/ipywidgets/ipykernel match the authors' validated environment) ---
+      - tqdm==4.67.1
+      - ipywidgets==8.1.9
+      - ipykernel==7.4.0
+      - jupyterlab==4.6.7
+      - matplotlib==3.11.2
+      # --- project additions ---
+      - requests==2.34.2
+      - lifelines==0.30.3
