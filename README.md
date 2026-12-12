@@ -24,6 +24,7 @@ NumPy arrays (`.csv`, `.npz`), as in the official Atlas tutorial.
 | 8 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `extract_atlas(..., precision="fp32")` → 1,024-d CLS per patient |
 | 9 | `notebooks/04_prognosis.ipynb` | laptop | PCA → random forest, 10-fold CV, AUROC/AUPRC, tuning, risk groups (primary result) |
 | 10 | `notebooks/05_prognosis_wide_search.ipynb` | laptop | sensitivity analysis: wider 60-trial nested search on the same folds |
+| 11 | `notebooks/06_embedding_plots.ipynb` | laptop | 2D views of the embeddings (PCA, UMAP, t-SNE) coloured by vital status |
 
 ## How to run it, in order
 
@@ -100,6 +101,11 @@ outer folds of notebook 04 and compares against `outputs/prognosis_fold_metrics.
 primary result; notebook 05 is reported as a sensitivity analysis because its grid was widened after seeing
 notebook 04's results.
 
+### 7. Embedding plots (laptop; under a minute)
+
+Open `notebooks/06_embedding_plots.ipynb` and run all cells. It writes `outputs/embedding_*.png` and
+`outputs/embedding_2d_coordinates.csv`. The plots use no labels for the layout and are descriptive only.
+
 ## Reproducing the results on another PC (supervisor)
 
 Steps 1 and 5 are enough: the embeddings and the labels are committed, and with the pinned versions and
@@ -136,7 +142,9 @@ The Atlas weights (970 MB, over GitHub's 100 MB limit) and the raw GDC files are
 - **Wider search (notebook 05):** 60 trials over a larger PCA + random-forest grid, inner 5-fold CV repeated
   twice, same outer folds. Designed after seeing notebook 04's results, so it is a sensitivity analysis,
   not the primary result.
-- **Package addition:** `lifelines` for Kaplan-Meier, log-rank and Cox, so no survival statistics are hand-written.
+- **Package additions:** `lifelines` for Kaplan-Meier, log-rank and Cox, so no survival statistics are
+  hand-written; `umap-learn` 0.5.7 for the UMAP plot (newer releases need scikit-learn 1.6 or later, while the
+  official pin is 1.5.2).
 
 ## Sources
 
