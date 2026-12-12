@@ -10,6 +10,6 @@
   "precision": "fp32",
   "batch_size": 2,
   "n_genes": 4096,
-  "n_patients": 520,
+  "n_patients": 441,
   "normalization_genes_matched": 36630
 }
