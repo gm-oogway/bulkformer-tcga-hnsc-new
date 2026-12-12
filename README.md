@@ -25,6 +25,7 @@ NumPy arrays (`.csv`, `.npz`), as in the official Atlas tutorial.
 | 9 | `notebooks/04_prognosis.ipynb` | laptop | PCA → random forest, 10-fold CV, AUROC/AUPRC, tuning, risk groups (primary result) |
 | 10 | `notebooks/05_prognosis_wide_search.ipynb` | laptop | sensitivity analysis: wider 60-trial nested search on the same folds |
 | 11 | `notebooks/06_embedding_plots.ipynb` | laptop | 2D views of the embeddings (PCA, UMAP, t-SNE) coloured by vital status |
+| 12 | `notebooks/07_repeated_cv.ipynb` | laptop | robustness check: 10 seeds × 5-fold CV, default and tuned, one row per run |
 
 ## How to run it, in order
 
@@ -105,6 +106,14 @@ notebook 04's results.
 
 Open `notebooks/06_embedding_plots.ipynb` and run all cells. It writes `outputs/embedding_*.png` and
 `outputs/embedding_2d_coordinates.csv`. The plots use no labels for the layout and are descriptive only.
+
+### 8. Repeated cross-validation (laptop; about 1 hour)
+
+Open `notebooks/07_repeated_cv.ipynb` and run all cells. It runs 10 seeds × 5 folds (80/20) twice: with the
+paper-default model and with 20-trial nested tuning in every run. Every run is one row in
+`outputs/repeated_cv_default_runs.csv` / `outputs/repeated_cv_tuned_runs.csv` (seed, fold, sizes, test
+patients, PCs and forest settings, accuracy, AUROC, AUPRC); `outputs/repeated_cv_summary.csv` has mean ± SD.
+Results are saved after each seed, so an interrupted run continues where it stopped when rerun.
 
 ## Reproducing the results on another PC (supervisor)
 
