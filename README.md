@@ -18,7 +18,7 @@ NumPy arrays (`.csv`, `.npz`), as in the official Atlas tutorial.
 | 1 | `environment.yml` | laptop | pinned conda environment + official package at the pinned commit |
 | 2 | (inside notebook 03) | Colab | `download_model("atlas")` + `load_atlas`, with SHA-256 checks |
 | 3 | `scripts/01_download_gdc.py` | laptop | GDC STAR-Counts files, manifest, clinical data |
-| 4–5 | `scripts/02_build_counts.py` | laptop | primary tumours, one sample per patient, known vital status; raw counts table |
+| 4–5 | `scripts/02_build_counts.py` | laptop | primary tumours, one sample per patient, known vital status and survival time; raw counts table |
 | 6 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `prepare_atlas_input` (the only normalization) |
 | 7 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `select_variable_genes(expression, 4096)` |
 | 8 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `extract_atlas(..., precision="fp32")` → 1,024-d CLS per patient |
@@ -125,8 +125,10 @@ The Atlas weights (970 MB, over GitHub's 100 MB limit) and the raw GDC files are
 - **One sample per patient [Inferred]:** if a patient has more than one primary-tumour aliquot, the frozen
   (non-FFPE) one is kept, then the alphabetically first aliquot barcode.
 - **Survival time [Inferred]:** `days_to_death` for deceased patients, otherwise the latest
-  `days_to_last_follow_up` across the patient's diagnosis records. Patients without a time are kept for
-  classification and left out of the Kaplan-Meier analysis only.
+  `days_to_last_follow_up` across the patient's diagnosis records.
+- **Cohort (supervisor's decision):** only patients with both a known vital status and a survival time are
+  analysed (script 02). The same patients are used for the gene panel, the embeddings, the classifier and the
+  Kaplan-Meier analysis.
 - **Tuning [Inferred]:** the paper's 20-trial recipe with class balancing, run as nested cross-validation
   (inner 5-fold inside each outer training fold), so reported scores never use tuning patients.
 - **Risk groups:** median split of out-of-fold probabilities; patients exactly at the median go to low risk.

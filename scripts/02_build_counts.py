@@ -7,7 +7,10 @@ What this script does
    - keeps one sample per patient. If a patient has more than one primary-tumour
      aliquot, a fixed rule picks one: frozen (non-FFPE) before FFPE, then the
      alphabetically first aliquot barcode. [Inferred rule, disclosed in README];
-   - keeps only patients whose vital status is known (Alive or Dead).
+   - keeps only patients whose vital status is known (Alive or Dead);
+   - keeps only patients with a usable overall-survival time (os_days present and >= 0).
+     Supervisor's decision (2026-12-12): the classifier, the gene panel and the survival
+     curves all use this same cohort, so every analysis describes the same patients.
 2. Counts table (step 5): reads the gene_id and unstranded columns of each selected
    STAR-Counts file into one table: rows = patients, columns = Ensembl gene IDs,
    values = raw integer counts. NO normalization, filtering or renaming happens here.
@@ -75,9 +78,11 @@ patients["os_days"] = np.where(patients["dead"] == 1,
                                patients["days_to_death"],
                                patients["days_to_last_follow_up"])
 patients = patients.sort_values("patient_id").reset_index(drop=True)
+no_time = ~(patients["os_days"] >= 0)          # True for missing (NaN) or negative times
+print(f"Patients removed for missing or negative survival time: {int(no_time.sum())}")
+patients = patients[~no_time].reset_index(drop=True)
+print(f"Final cohort: {len(patients)} patients")
 print(patients["vital_status"].value_counts().to_string())
-print(f"Patients without a survival time (kept for classification, "
-      f"left out of the survival curves): {int(patients['os_days'].isna().sum())}")
 
 # ---------------------------------------------------------------------------
 # 2. Raw counts table: gene_id + unstranded columns only.
