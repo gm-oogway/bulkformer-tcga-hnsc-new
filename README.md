@@ -110,6 +110,9 @@ The Atlas weights (970 MB, over GitHub's 100 MB limit) and the raw GDC files are
   therefore not directly comparable.
 - **Gene panel:** one 4,096-gene panel chosen once on the whole cohort, **without labels** (the authors'
   PRIMO protocol). The official input guide calls this transductive preprocessing and asks for disclosure.
+- **Python on Colab:** the laptop environment uses Python 3.12 (the authors' validated version). Colab now runs
+  Python 3.13 and its kernel cannot be changed, so the embedding step runs on 3.13 with the same pinned
+  torch, numpy, pandas and bulkformer versions (recorded in `outputs/run_info_03.json`).
 - **Precision:** `fp32` instead of the default `bf16` (the T4 has no native bf16; fp32 is more repeatable).
 - **One sample per patient [Inferred]:** if a patient has more than one primary-tumour aliquot, the frozen
   (non-FFPE) one is kept, then the alphabetically first aliquot barcode.
