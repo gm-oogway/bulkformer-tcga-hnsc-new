@@ -115,7 +115,7 @@ paper-default model and with 20-trial nested tuning in every run. Every run is o
 patients, PCs and forest settings, accuracy, AUROC, AUPRC); `outputs/repeated_cv_summary.csv` has mean ± SD.
 Results are saved after each seed, so an interrupted run continues where it stopped when rerun.
 
-## Reproducing the results on another PC (supervisor)
+## Reproducing the results on another PC
 
 Steps 1 and 5 are enough: the embeddings and the labels are committed, and with the pinned versions and
 fixed seeds notebook 04 reproduces the same numbers. To re-check the embeddings themselves, rerun steps 2–4.
