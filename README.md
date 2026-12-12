@@ -22,7 +22,8 @@ NumPy arrays (`.csv`, `.npz`), as in the official Atlas tutorial.
 | 6 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `prepare_atlas_input` (the only normalization) |
 | 7 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `select_variable_genes(expression, 4096)` |
 | 8 | `notebooks/03_atlas_embeddings.ipynb` | Colab T4 | `extract_atlas(..., precision="fp32")` → 1,024-d CLS per patient |
-| 9 | `notebooks/04_prognosis.ipynb` | laptop | PCA → random forest, 10-fold CV, AUROC/AUPRC, tuning, risk groups |
+| 9 | `notebooks/04_prognosis.ipynb` | laptop | PCA → random forest, 10-fold CV, AUROC/AUPRC, tuning, risk groups (primary result) |
+| 10 | `notebooks/05_prognosis_wide_search.ipynb` | laptop | sensitivity analysis: wider 60-trial nested search on the same folds |
 
 ## How to run it, in order
 
@@ -45,7 +46,7 @@ The last line should print `2.0.1 2.5.1+cpu`. Then record exactly what was insta
 supervisor can rebuild the same environment:
 
 ```bat
-conda env export --no-builds > environment.lock.yml
+conda env export --no-builds | findstr /v /b /c:"prefix:" > environment.lock.yml
 pip freeze > requirements-lock.txt
 ```
 
@@ -92,6 +93,13 @@ Open `notebooks/04_prognosis.ipynb` and run all cells. Results go to `outputs/`
 (`prognosis_summary.csv`, per-fold metrics, best parameters, out-of-fold predictions, figures).
 
 
+### 6. Wider search, sensitivity analysis (laptop; about 1–2 hours)
+
+Open `notebooks/05_prognosis_wide_search.ipynb` in the same Jupyter Lab and run all cells. It reuses the
+outer folds of notebook 04 and compares against `outputs/prognosis_fold_metrics.csv`. Notebook 04 stays the
+primary result; notebook 05 is reported as a sensitivity analysis because its grid was widened after seeing
+notebook 04's results.
+
 ## Reproducing the results on another PC (supervisor)
 
 Steps 1 and 5 are enough: the embeddings and the labels are committed, and with the pinned versions and
@@ -123,6 +131,9 @@ The Atlas weights (970 MB, over GitHub's 100 MB limit) and the raw GDC files are
   (inner 5-fold inside each outer training fold), so reported scores never use tuning patients.
 - **Risk groups:** median split of out-of-fold probabilities; patients exactly at the median go to low risk.
   The forest is trained on vital status, which is also the survival event, so the curves are descriptive.
+- **Wider search (notebook 05):** 60 trials over a larger PCA + random-forest grid, inner 5-fold CV repeated
+  twice, same outer folds. Designed after seeing notebook 04's results, so it is a sensitivity analysis,
+  not the primary result.
 - **Package addition:** `lifelines` for Kaplan-Meier, log-rank and Cox, so no survival statistics are hand-written.
 
 ## Sources
