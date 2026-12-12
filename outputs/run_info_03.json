@@ -1,0 +1,15 @@
+{
+  "checkpoint_id": "atlas-infonce-epoch10-update320000",
+  "bulkformer_commit": "cec8b90587691341f44e9ac6b46ce18c82c60bcd",
+  "bulkformer_version": "2.0.1",
+  "torch": "2.5.1+cu124",
+  "numpy": "2.0.2",
+  "pandas": "2.2.3",
+  "python": "3.13.18",
+  "gpu": "Tesla T4",
+  "precision": "fp32",
+  "batch_size": 2,
+  "n_genes": 4096,
+  "n_patients": 520,
+  "normalization_genes_matched": 36630
+}
