@@ -26,6 +26,7 @@ NumPy arrays (`.csv`, `.npz`), as in the official Atlas tutorial.
 | 10 | `notebooks/05_prognosis_wide_search.ipynb` | laptop | sensitivity analysis: wider 60-trial nested search on the same folds |
 | 11 | `notebooks/06_embedding_plots.ipynb` | laptop | 2D views of the embeddings (PCA, UMAP, t-SNE) coloured by vital status |
 | 12 | `notebooks/07_repeated_cv.ipynb` | laptop | robustness check: 10 seeds × 5-fold CV, default and tuned, one row per run |
+| 13 | `notebooks/08_convergence_check.ipynb` | laptop | convergence check of the random forest: OOB and test AUROC against the number of trees, and a 5-seed refit |
 
 ## How to run it, in order
 
@@ -114,6 +115,15 @@ paper-default model and with 20-trial nested tuning in every run. Every run is o
 `outputs/repeated_cv_default_runs.csv` / `outputs/repeated_cv_tuned_runs.csv` (seed, fold, sizes, test
 patients, PCs and forest settings, accuracy, AUROC, AUPRC); `outputs/repeated_cv_summary.csv` has mean ± SD.
 Results are saved after each seed, so an interrupted run continues where it stopped when rerun.
+
+### 9. Convergence check 
+
+Open `notebooks/08_convergence_check.ipynb` and run all cells (about 10 to 20 minutes). It uses the same
+10 folds and the settings chosen in notebook 04 (`outputs/prognosis_tuned_best_params.csv`), fits forests of
+25 to 2,000 trees and records the out-of-bag (OOB) AUROC, OOB error and test-fold AUROC for each size, then
+refits the chosen forest with 5 random seeds. It writes `outputs/convergence_curves.csv`,
+`outputs/convergence_curves.png`, `outputs/convergence_seed_check.csv` and `outputs/convergence_summary.csv`.
+It only checks notebook 04 and changes none of its results.
 
 ## Reproducing the results on another PC
 

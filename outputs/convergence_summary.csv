@@ -1,0 +1,2 @@
+oob_auroc_at_2000,test_auroc_at_2000,mean_abs_change_oob_auroc_500_vs_2000,mean_abs_change_test_auroc_500_vs_2000,seed_check_mean_fold_range,seed_check_spread_of_10fold_mean
+0.5781,0.5989,0.007,0.0205,0.0525,0.0236
