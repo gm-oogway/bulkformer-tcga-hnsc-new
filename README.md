@@ -133,7 +133,7 @@ Open `notebooks/09_split_models.ipynb` and run all cells (about 5 to 15 minutes)
 20% of patients as a test set and splits the rest 80/20 into training and validation (stratified). Every model
 is tuned on the validation set, refitted on training plus validation and scored once on the test set. Outputs:
 `outputs/split_parts.csv`, `split_trials.csv`, `split_results.csv`, `split_predictions.csv`,
-`split_model_summary.csv`, `split_roc_best_train_test.png`, `split_roc_models_test.png`, `split_scree.csv`
+`split_model_summary.csv`, `split_roc_main_train_test.png`, `split_roc_models_test.png`, `prognosis_roc_10fold.png`, `split_scree.csv`
 and `split_scree.png`.
 
 ### 11. Gene heatmap
