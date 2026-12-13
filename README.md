@@ -27,6 +27,8 @@ NumPy arrays (`.csv`, `.npz`), as in the official Atlas tutorial.
 | 11 | `notebooks/06_embedding_plots.ipynb` | laptop | 2D views of the embeddings (PCA, UMAP, t-SNE) coloured by vital status |
 | 12 | `notebooks/07_repeated_cv.ipynb` | laptop | robustness check: 10 seeds × 5-fold CV, default and tuned, one row per run |
 | 13 | `notebooks/08_convergence_check.ipynb` | laptop | convergence check of the random forest: OOB and test AUROC against the number of trees, and a 5-seed refit |
+| 14 | `notebooks/09_split_models.ipynb` | laptop | 64/16/20 train, validation and test split over 10 seeds; random forest, logistic regression and SVM on the same test sets; ROC curves and scree plot |
+| 15 | `notebooks/10_risk_gene_heatmap.ipynb` | laptop | heatmap of the 5 genes most positively and 5 most negatively correlated with the risk score, high vs low risk, training and test patients |
 
 ## How to run it, in order
 
@@ -124,6 +126,22 @@ Open `notebooks/08_convergence_check.ipynb` and run all cells (about 10 to 20 mi
 refits the chosen forest with 5 random seeds. It writes `outputs/convergence_curves.csv`,
 `outputs/convergence_curves.png`, `outputs/convergence_seed_check.csv` and `outputs/convergence_summary.csv`.
 It only checks notebook 04 and changes none of its results.
+
+### 10. Train, validation and test split with four models
+
+Open `notebooks/09_split_models.ipynb` and run all cells (about 5 to 15 minutes). For each of 10 seeds it keeps
+20% of patients as a test set and splits the rest 80/20 into training and validation (stratified). Every model
+is tuned on the validation set, refitted on training plus validation and scored once on the test set. Outputs:
+`outputs/split_parts.csv`, `split_trials.csv`, `split_results.csv`, `split_predictions.csv`,
+`split_model_summary.csv`, `split_roc_best_train_test.png`, `split_roc_models_test.png`, `split_scree.csv`
+and `split_scree.png`.
+
+### 11. Gene heatmap
+
+Copy `gene_vocab.csv` and `normalization_vocab.csv` from `MyDrive/bulkformer-tcga-hnsc/model/atlas/` into
+`model/atlas/` of the repository (the notebook checks their official SHA-256 hashes), then run
+`notebooks/10_risk_gene_heatmap.ipynb`. It needs `data/processed/hnsc_counts.csv.gz` and notebook 09's outputs,
+and writes `outputs/heatmap_genes.csv` and `outputs/heatmap_train_test.png`.
 
 ## Reproducing the results on another PC
 
