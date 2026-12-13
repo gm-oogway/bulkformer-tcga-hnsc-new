@@ -29,7 +29,7 @@ NumPy arrays (`.csv`, `.npz`), as in the official Atlas tutorial.
 
 ## How to run it, in order
 
-### 1. Environment (laptop, Windows; once)
+### 1. Environment 
 
 Open **Anaconda Prompt** (or Miniconda Prompt) and go to the folder where this repository is
 (clone it with Git, or use *Code → Download ZIP* on GitHub and unzip it):
