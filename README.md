@@ -54,7 +54,7 @@ pip freeze > requirements-lock.txt
 
 Commit both files.
 
-### 2. Download TCGA-HNSC (laptop; about 1 hour, about 2–3 GB)
+### 2. Download TCGA-HNSC 
 
 ```bat
 conda activate bulkformer-hnsc
@@ -65,7 +65,7 @@ The script can be rerun if it stops; finished files are checked and skipped.
 It writes `data/gdc_star_counts_manifest.tsv`, `data/gdc_clinical.tsv` and `data/gdc_release.json`
 (small, commit them) and the raw files in `data/raw/` (large, not committed).
 
-### 3. Build the counts table (laptop; a few minutes)
+### 3. Build the counts table 
 
 ```bat
 python scripts\02_build_counts.py
@@ -75,7 +75,7 @@ Writes `data/processed/hnsc_counts.csv.gz` (input to step 4, not committed) and
 `data/processed/hnsc_patients.csv` (labels and survival, commit it). Read the printed summary: it shows
 how many patients were kept at each filter.
 
-### 4. Embeddings on Colab (T4 GPU; about 15 minutes)
+### 4. Embeddings on Colab (T4 GPU)
 
 1. In Google Drive, create `MyDrive/bulkformer-tcga-hnsc/data/processed/` and upload `hnsc_counts.csv.gz` there.
 2. Open `notebooks/03_atlas_embeddings.ipynb` in Colab (*File → Upload notebook*), choose
@@ -84,7 +84,7 @@ how many patients were kept at each filter.
 3. Download the four files from `MyDrive/bulkformer-tcga-hnsc/outputs/` into this repository's `outputs/` folder:
    `sample_embeddings.npz`, `input_gene_panel.csv`, `coverage.csv`, `run_info_03.json`. Commit them.
 
-### 5. Prognosis prediction (laptop; about 10–60 minutes)
+### 5. Prognosis prediction 
 
 ```bat
 conda activate bulkformer-hnsc
@@ -95,19 +95,19 @@ Open `notebooks/04_prognosis.ipynb` and run all cells. Results go to `outputs/`
 (`prognosis_summary.csv`, per-fold metrics, best parameters, out-of-fold predictions, figures).
 
 
-### 6. Wider search, sensitivity analysis (laptop; about 1–2 hours)
+### 6. Wider search, sensitivity analysis 
 
 Open `notebooks/05_prognosis_wide_search.ipynb` in the same Jupyter Lab and run all cells. It reuses the
 outer folds of notebook 04 and compares against `outputs/prognosis_fold_metrics.csv`. Notebook 04 stays the
 primary result; notebook 05 is reported as a sensitivity analysis because its grid was widened after seeing
 notebook 04's results.
 
-### 7. Embedding plots (laptop; under a minute)
+### 7. Embedding plots 
 
 Open `notebooks/06_embedding_plots.ipynb` and run all cells. It writes `outputs/embedding_*.png` and
 `outputs/embedding_2d_coordinates.csv`. The plots use no labels for the layout and are descriptive only.
 
-### 8. Repeated cross-validation (laptop; about 1 hour)
+### 8. Repeated cross-validation 
 
 Open `notebooks/07_repeated_cv.ipynb` and run all cells. It runs 10 seeds × 5 folds (80/20) twice: with the
 paper-default model and with 20-trial nested tuning in every run. Every run is one row in
