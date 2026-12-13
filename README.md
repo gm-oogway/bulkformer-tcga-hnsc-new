@@ -137,14 +137,14 @@ The Atlas weights (970 MB, over GitHub's 100 MB limit) and the raw GDC files are
   Python 3.13 and its kernel cannot be changed, so the embedding step runs on 3.13 with the same pinned
   torch, numpy, pandas and bulkformer versions (recorded in `outputs/run_info_03.json`).
 - **Precision:** `fp32` instead of the default `bf16` (the T4 has no native bf16; fp32 is more repeatable).
-- **One sample per patient [Inferred]:** if a patient has more than one primary-tumour aliquot, the frozen
+- **One sample per patient :** if a patient has more than one primary-tumour aliquot, the frozen
   (non-FFPE) one is kept, then the alphabetically first aliquot barcode.
-- **Survival time [Inferred]:** `days_to_death` for deceased patients, otherwise the latest
+- **Survival time:** `days_to_death` for deceased patients, otherwise the latest
   `days_to_last_follow_up` across the patient's diagnosis records.
-- **Cohort (supervisor's decision):** only patients with both a known vital status and a survival time are
+- **Cohort :** only patients with both a known vital status and a survival time are
   analysed (script 02). The same patients are used for the gene panel, the embeddings, the classifier and the
   Kaplan-Meier analysis.
-- **Tuning [Inferred]:** the paper's 20-trial recipe with class balancing, run as nested cross-validation
+- **Tuning :** the paper's 20-trial recipe with class balancing, run as nested cross-validation
   (inner 5-fold inside each outer training fold), so reported scores never use tuning patients.
 - **Risk groups:** median split of out-of-fold probabilities; patients exactly at the median go to low risk.
   The forest is trained on vital status, which is also the survival event, so the curves are descriptive.
